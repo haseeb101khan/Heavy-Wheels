@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import VehicleCard from "@/components/vehicles/VehicleCard";
+import ImageGallery from "@/components/vehicles/ImageGallery";
 import SellerContact from "@/components/vehicles/SellerContact";
 import PriceFairnessBadge from "@/components/vehicles/PriceFairnessBadge";
 import Comments from "@/components/vehicles/Comments";
@@ -74,6 +74,7 @@ export default async function VehicleDetailPage({ params }) {
   }
 
   const image = vehicleImage(vehicle) || fallbackImage;
+  const galleryImages = vehicle.images?.length ? vehicle.images : (image ? [{ url: image }] : []);
   const seller = vehicle.sellerId || vehicle.seller || {};
 
   // Bilingual content: show the cookie-language version, with the other version
@@ -108,18 +109,7 @@ export default async function VehicleDetailPage({ params }) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <section>
-          <div className="overflow-hidden rounded-lg border border-[var(--hw-border-default)] bg-[var(--hw-bg-card)]">
-            <div className="relative aspect-[16/9] w-full">
-              <Image src={image} alt={vehicle.title} fill priority sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" />
-            </div>
-            <div className="grid grid-cols-4 gap-2 border-t border-[var(--hw-border-subtle)] p-3">
-              {(vehicle.images || []).slice(0, 4).map((item) => (
-                <div key={item.publicId || item.url} className="relative aspect-[16/10] overflow-hidden rounded-md">
-                  <Image src={item.url} alt="" fill sizes="(max-width: 1024px) 25vw, 180px" className="object-cover" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <ImageGallery images={galleryImages} alt={vehicle.title} fallback={image} />
 
           <div className="mt-6 rounded-lg border border-[var(--hw-border-default)] bg-[var(--hw-bg-card)] p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

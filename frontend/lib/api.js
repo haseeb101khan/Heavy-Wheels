@@ -133,6 +133,12 @@ export const uploadApi = {
 export const userApi = {
   profile: () => apiRequest("/users/profile"),
   updateProfile: (body) => apiRequest("/users/profile", { method: "PUT", body: JSON.stringify(body) }),
+  // Sets the phone (and optional city) after Google sign-up.
+  completeProfile: (body) => apiRequest("/users/complete-profile", { method: "PUT", body: JSON.stringify(body) }),
+  // Multipart variant: send text fields + an `image` file to set the avatar.
+  updateProfileForm: (formData) => apiRequest("/users/profile", { method: "PUT", body: formData }),
+  // Public seller profile. Phone is included only when the caller is signed in.
+  publicProfile: (id) => apiRequest(`/users/${id}`),
   saved: () => apiRequest("/users/saved"),
   savedAds: () => apiRequest("/users/saved"),
   saveAd: (vehicleId) => apiRequest(`/users/saved/${vehicleId}`, { method: "POST" }),

@@ -84,6 +84,11 @@ export default function SellerContact({ vehicleId, redirectTo, sellerId }) {
         <p className="text-center text-xs text-[var(--hw-text-muted)]">
           {t("contact.loginHint")}
         </p>
+        {sellerId ? (
+          <Link href={`/sellers/${sellerId}`} className="text-center text-xs font-bold text-[var(--hw-orange)] hover:underline">
+            View seller profile
+          </Link>
+        ) : null}
       </div>
     );
   }
@@ -119,6 +124,12 @@ export default function SellerContact({ vehicleId, redirectTo, sellerId }) {
             {t("contact.whatsapp")}
           </a>
         </div>
+      ) : null}
+
+      {sellerId ? (
+        <Link href={`/sellers/${sellerId}`} className="text-center text-xs font-bold text-[var(--hw-orange)] hover:underline">
+          View seller profile
+        </Link>
       ) : null}
     </div>
   );

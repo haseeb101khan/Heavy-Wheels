@@ -30,15 +30,21 @@ const userSchema = new mongoose.Schema(
 
     phone: {
       type: String,
-      required: [true, "Phone number is required"],
+      // Required for email/password sign-ups. Google accounts have a googleId
+      // and don't get a phone from Google — they add it right after first login
+      // via the complete-profile step.
+      required: [function () { return !this.googleId; }, "Phone number is required"],
       unique: true,
+      sparse: true, // Google users have no phone yet; sparse lets them coexist
       trim: true,
       match: [/^(\+92|0092|0)?[3][0-9]{9}$/, "Enter a valid Pakistani mobile number"],
     },
 
     password: {
       type: String,
-      required: [true, "Password is required"],
+      // Email/password accounts need a password; Google accounts authenticate
+      // through Google and never set one.
+      required: [function () { return !this.googleId; }, "Password is required"],
       minlength: [8, "Password must be at least 8 characters"],
       select: false, // Never returned in queries by default
     },
@@ -52,6 +58,14 @@ const userSchema = new mongoose.Schema(
     city: {
       type: String,
       trim: true,
+      default: "",
+    },
+
+    // Short public "about" blurb shown on the seller's profile.
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [300, "About cannot exceed 300 characters"],
       default: "",
     },
 
@@ -139,6 +153,9 @@ const userSchema = new mongoose.Schema(
 
     // ── Refresh Token (stored as a SHA-256 hash, never the raw token) ─
     refreshToken: { type: String, select: false },
+
+    // ── OAuth (Google, etc.) ─────────────────────────────────
+    googleId: { type: String, unique: true, sparse: true },
 
     // ── Brute-force protection ───────────────────────────────
     failedLoginAttempts: { type: Number, default: 0, select: false },
@@ -250,11 +267,15 @@ userSchema.methods.getPublicProfile = function () {
   return {
     _id: this._id,
     name: this.name,
-    phone: this.phone,
+    phone: this.phone, // Caller strips this for unauthenticated viewers.
     city: this.city,
+    bio: this.bio,
     avatar: this.avatar,
     role: this.role,
+    plan: this.plan,
     isVerifiedSeller: this.isVerifiedSeller,
+    isEmailVerified: this.isEmailVerified,
+    isPhoneVerified: this.isPhoneVerified,
     totalAds: this.totalAds,
     memberSince: this.memberSince,
     createdAt: this.createdAt,

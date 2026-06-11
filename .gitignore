@@ -20,5 +20,7 @@ out/
 .DS_Store
 Thumbs.db
 
-# ───────── Claude Code local agent state ─────────
-.claude/
+# ───────── Claude Code ─────────
+# Ignore local agent state (memory, local settings) but track shared skills.
+.claude/*
+!.claude/skills/

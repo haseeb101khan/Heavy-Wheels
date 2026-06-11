@@ -20,13 +20,17 @@ const helmet       = require("helmet");
 const morgan       = require("morgan");
 const cookieParser = require("cookie-parser");
 const rateLimit    = require("express-rate-limit");
+const passport     = require("passport");
+const session      = require("express-session");
 
 const { validateEnv, env } = require("./config/env");
 const connectDB            = require("./config/db");
 const errorMiddleware      = require("./middleware/error.middleware");
+const { configureGoogleOAuth } = require("./config/google");
 
 // â”€â”€ Routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const authRoutes    = require("./routes/auth.routes");
+const googleAuthRoutes = require("./routes/google-auth.routes");
 const vehicleRoutes = require("./routes/vehicle.routes");
 const uploadRoutes  = require("./routes/upload.routes");
 const userRoutes    = require("./routes/user.routes");
@@ -69,7 +73,24 @@ const app = express();
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow images to load cross-origin
 }));
-
+// ── Session & Passport (for Google OAuth) ────────────
+if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+  configureGoogleOAuth(passport);
+  
+  app.use(session({
+    secret: env.JWT_ACCESS_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: env.IS_PRODUCTION,
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    },
+  }));
+  
+  app.use(passport.initialize());
+  app.use(passport.session());
+}
 // CORS â€” only allow requests from the frontend
 app.use(cors({
   origin: (origin, callback) => {
@@ -145,6 +166,9 @@ app.get("/health", (req, res) => {
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 app.use("/api/auth",     authRoutes);
+if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+  app.use("/api/auth",     googleAuthRoutes);
+}
 app.use("/api/vehicles", vehicleRoutes);
 app.use("/api/upload",   uploadRoutes);
 app.use("/api/users",    userRoutes);

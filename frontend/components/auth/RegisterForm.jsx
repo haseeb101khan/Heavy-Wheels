@@ -10,6 +10,7 @@ import { normalizeApiError } from "@/lib/api";
 import { CITIES } from "@/lib/constants";
 import PasswordHints, { isStrongPassword } from "@/components/auth/PasswordHints";
 import SuggestInput from "@/components/ui/SuggestInput";
+import GoogleLoginButton from "./GoogleLoginButton";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -47,7 +48,9 @@ export default function RegisterForm() {
         address: String(formData.get("address") || ""),
       });
       toast.success(t("auth.createAccount"));
-      router.push("/dashboard");
+      // Send new users to the (skippable) "complete your profile" step so they
+      // build a trustworthy public profile before listing.
+      router.push("/dashboard/profile?welcome=1");
     } catch (err) {
       setError(normalizeApiError(err.payload || err));
       // Surface per-field validation messages from the API (422).
@@ -76,6 +79,18 @@ export default function RegisterForm() {
           ) : null}
         </div>
       ) : null}
+
+      {/* Google OAuth sign-up */}
+      <div className="mt-6">
+        <GoogleLoginButton className="w-full" />
+      </div>
+
+      {/* Divider */}
+      <div className="mt-6 flex items-center gap-3">
+        <div className="flex-1 h-px bg-[var(--hw-border-default)]"></div>
+        <span className="text-xs font-bold text-[var(--hw-text-muted)]">OR</span>
+        <div className="flex-1 h-px bg-[var(--hw-border-default)]"></div>
+      </div>
 
       <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-bold text-[var(--hw-text-secondary)]">

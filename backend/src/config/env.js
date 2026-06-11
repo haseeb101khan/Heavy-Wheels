@@ -14,6 +14,12 @@ const REQUIRED_VARS = [
   "CLOUDINARY_API_SECRET",
 ];
 
+// Optional OAuth variables (warn if missing but don't block startup)
+const OPTIONAL_OAUTH_VARS = [
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+];
+
 function validateEnv() {
   const missing = REQUIRED_VARS.filter((key) => !process.env[key]);
 
@@ -101,5 +107,11 @@ module.exports = {
     ADMIN_EMAIL:    process.env.ADMIN_EMAIL,
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
     ADMIN_NAME:     process.env.ADMIN_NAME || "Admin",
+
+    // Google OAuth (optional — enables "Login with Google" feature)
+    GOOGLE_CLIENT_ID:    process.env.GOOGLE_CLIENT_ID || "",
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",
+    GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL || "http://localhost:5000/api/auth/google/callback",
+    FRONTEND_URL:        process.env.FRONTEND_URL || "http://localhost:3000",
   },
 };

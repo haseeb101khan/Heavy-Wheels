@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/Context/AuthContext";
 import { useToast } from "@/Context/ToastContext";
 import { useLanguage } from "@/Context/LanguageContext";
+import GoogleLoginButton from "./GoogleLoginButton";
 import { LANGUAGES } from "@/lib/i18n";
 import { normalizeApiError } from "@/lib/api";
 
@@ -73,6 +74,18 @@ export default function LoginForm() {
           {error}
         </div>
       ) : null}
+
+      {/* Google OAuth Login */}
+      <div className="mt-6">
+        <GoogleLoginButton className="w-full" />
+      </div>
+
+      {/* Divider */}
+      <div className="mt-6 flex items-center gap-3">
+        <div className="flex-1 h-px bg-[var(--hw-border-default)]"></div>
+        <span className="text-xs font-bold text-[var(--hw-text-muted)]">OR</span>
+        <div className="flex-1 h-px bg-[var(--hw-border-default)]"></div>
+      </div>
 
       <form onSubmit={submit} className="mt-6 grid gap-4">
         <label className="text-sm font-bold text-[var(--hw-text-secondary)]">

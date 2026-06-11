@@ -11,16 +11,13 @@
 const express  = require("express");
 const { body } = require("express-validator");
 const {
-  getProfile, updateProfile, getSavedAds,
-  saveAd, unsaveAd, changePassword,
+  getProfile, updateProfile, completeProfile, getSavedAds,
+  saveAd, unsaveAd, changePassword, getUserPublicProfile,
 } = require("../controllers/user.controller");
-const { protect }            = require("../middleware/auth.middleware");
-const { handleSingleUpload } = require("../middleware/upload.middleware");
+const { protect, optionalAuth } = require("../middleware/auth.middleware");
+const { handleSingleUpload }    = require("../middleware/upload.middleware");
 
 const router = express.Router();
-
-// All user routes require authentication
-router.use(protect);
 
 const updateProfileValidation = [
   body("name")
@@ -46,11 +43,17 @@ const changePasswordValidation = [
     }),
 ];
 
-router.get("/profile",               getProfile);
-router.put("/profile", handleSingleUpload, updateProfileValidation, updateProfile);
-router.get("/saved",                 getSavedAds);
-router.post("/saved/:vehicleId",     saveAd);
-router.delete("/saved/:vehicleId",   unsaveAd);
-router.put("/password", changePasswordValidation, changePassword);
+// ── Authenticated account routes (specific paths first) ──────
+router.get("/profile",               protect, getProfile);
+router.put("/profile", protect, handleSingleUpload, updateProfileValidation, updateProfile);
+router.put("/complete-profile",      protect, completeProfile);
+router.get("/saved",                 protect, getSavedAds);
+router.post("/saved/:vehicleId",     protect, saveAd);
+router.delete("/saved/:vehicleId",   protect, unsaveAd);
+router.put("/password", protect, changePasswordValidation, changePassword);
+
+// ── Public seller profile (keep LAST so "/:id" never shadows the
+//    specific routes above). optionalAuth reveals phone to signed-in viewers.
+router.get("/:id", optionalAuth, getUserPublicProfile);
 
 module.exports = router;
